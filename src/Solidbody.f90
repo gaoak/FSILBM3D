@@ -877,7 +877,7 @@ module SolidBody
                 ix_(k_) = i_ + k_
                 if (ix_(k_)<1) then
                     if(boundaryConditions_(1).eq.BCPeriodic) then
-                        ix_(k_) = ix_(k_) + xDim_
+                        ix_(k_) = modulo(ix_(k_) - 1, xDim_) + 1
                     else if((boundaryConditions_(1).eq.BCSymmetric .or. boundaryConditions_(1).eq.BCstationary_Wall) .and. ix_(k_).eq.0) then
                         ix_(k_) = 2
                     else if((boundaryConditions_(1).eq.BCstationary_Wall_halfway) .and. ix_(k_).eq.0) then
@@ -888,7 +888,7 @@ module SolidBody
                     endif
                 else if(ix_(k_)>xDim_) then
                     if(boundaryConditions_(2).eq.BCPeriodic) then
-                        ix_(k_) = ix_(k_) - xDim_
+                        ix_(k_) = modulo(ix_(k_) - 1, xDim_) + 1
                     else if((boundaryConditions_(2).eq.BCSymmetric .or. boundaryConditions_(2).eq.BCstationary_Wall) .and. ix_(k_).eq.xDim_+1) then
                         ix_(k_) = xDim_ - 1
                     else if((boundaryConditions_(2).eq.BCstationary_Wall_halfway) .and. ix_(k_).eq.xDim_+1) then
@@ -897,6 +897,10 @@ module SolidBody
                         write(*,*) 'index out of xmax bound', ix_(k_)
                         stop
                     endif
+                endif
+                if(ix_(k_)<1 .or. ix_(k_)>xDim_) then
+                    write(*,*) 'Adjusted interpolation index out of bounds:', ix_(k_), ' grid dimension:', xDim_
+                    stop
                 endif
             enddo
         END SUBROUTINE trimedindex
